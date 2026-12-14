@@ -46,8 +46,8 @@
 ### 1. 从 GitHub 安装（推荐）
 
 ```bash
-dsh plugin --profile <profile> add github:<用户名>/<仓库名>
-# 或完整地址： dsh plugin --profile <profile> add https://github.com/<用户名>/<仓库名>
+dsh plugin --profile <profile> add github:shirasuazusa24-cyber/dsh-wallpaper
+# 或完整地址： dsh plugin --profile <profile> add https://github.com/shirasuazusa24-cyber/dsh-wallpaper
 ```
 
 ### 2. 从 npm 安装（发布之后）
@@ -67,6 +67,12 @@ dsh plugin --profile <profile> add <绝对路径>/local-dsh-wallpaper-1.0.0.tgz
 ```
 
 也可以放到任意 HTTP 地址上，`add https://…/local-dsh-wallpaper-1.0.0.tgz` 同样可行。
+
+**本仓库已发布 v1.0.0**，可直接用 Release 里的文件：
+
+```bash
+dsh plugin --profile <profile> add https://github.com/shirasuazusa24-cyber/dsh-wallpaper/releases/download/v1.0.0/local-dsh-wallpaper-1.0.0.tgz
+```
 
 ### 4. 从本地目录安装（开发 / 自用）
 
