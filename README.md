@@ -74,7 +74,7 @@ dsh plugin --profile <profile> add <绝对路径>/local-dsh-wallpaper-1.0.0.tgz
 dsh plugin --profile <profile> add https://github.com/shirasuazusa24-cyber/dsh-wallpaper/releases/download/v1.0.0/local-dsh-wallpaper-1.0.0.tgz
 ```
 
-### 4. 从本地目录安装（开发 / 自用）
+### 4. 从本地目录安装 （开发 / 自用）
 
 ```bash
 dsh plugin --profile <profile> add link:<本仓库绝对路径>
