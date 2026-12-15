@@ -60,18 +60,18 @@ dsh plugin --profile <profile> add <包名>
 
 ### 3. 从 `.tgz` 安装（不需要仓库、不需要 registry）
 
-把 `npm pack` 生成的 `local-dsh-wallpaper-1.0.0.tgz` 发给对方，然后：
+把 `npm pack` 生成的 `local-dsh-wallpaper-1.1.0.tgz` 发给对方，然后：
 
 ```bash
-dsh plugin --profile <profile> add <绝对路径>/local-dsh-wallpaper-1.0.0.tgz
+dsh plugin --profile <profile> add <绝对路径>/local-dsh-wallpaper-1.1.0.tgz
 ```
 
-也可以放到任意 HTTP 地址上，`add https://…/local-dsh-wallpaper-1.0.0.tgz` 同样可行。
+也可以放到任意 HTTP 地址上，`add https://…/local-dsh-wallpaper-1.1.0.tgz` 同样可行。
 
-**本仓库已发布 v1.0.0**，可直接用 Release 里的文件：
+**本仓库已发布 v1.1.0**，可直接用 Release 里的文件：
 
 ```bash
-dsh plugin --profile <profile> add https://github.com/shirasuazusa24-cyber/dsh-wallpaper/releases/download/v1.0.0/local-dsh-wallpaper-1.0.0.tgz
+dsh plugin --profile <profile> add https://github.com/shirasuazusa24-cyber/dsh-wallpaper/releases/download/v1.1.0/local-dsh-wallpaper-1.1.0.tgz
 ```
 
 ### 4. 从本地目录安装 （开发 / 自用）
@@ -117,17 +117,17 @@ install-dsh-wallpaper.cmd -Restart     # 装完自动重启
 | 壁纸 | `html` 铺底色，`body::before` 放图片，`body::after` 是纯色纱罩 |
 | 面板透明度 | `ctx.theme.overrideTokens()` 覆盖 `--dsw-alias-bg-*` / `--dsw-specific-sidebar-fill` |
 | 分区字体 | `font-family` 作用域化到 `.centerCol` / `.sidebarCol` / 弹窗 |
-| 输入框 | 仅覆盖 `_composerSeat` 子树的 `--dsw-specific-input-major` 与 `--dsw-alias-button-info-fill` |
+| 输入框 | 仅覆盖 `[data-composer-seat]` 子树的 `--dsw-specific-input-major` 与 `--dsw-alias-button-info-fill` |
 | 亚克力 | `backdrop-filter: blur(20px) saturate(140%)` |
-| 导航图标 | 运行时按本地化标题定位本行并打 `data-dshwp-nav`，CSS mask 替换默认齿轮 |
+| 导航图标 | 注册 `settings.section.icon` 槽位（id 与设置分区相同），使用 `currentColor` 线性 SVG |
 
 ## 兼容性
 
 - 依赖客户端服务 `slots` / `theme` / `locale`（声明在 `inject` 中）。
   早期版本漏了后两个服务，会在启动时序上导致令牌层失效（壁纸被不透明层盖住）以及界面固定英文——这两个问题已在当前版本修复。
-- 插件通过若干**宿主内部的类名后缀**定位元素（`_frame`、`_sidebarCol`、`_centerCol`、`_composerSeat`、`_newSession`、`_primary`、`_card`、`data-trigger-menu` 等），
-  这些是当前构建的实现细节。升级 Harness 后个别区域可能失效（其余功能不受影响），届时改 `client.js` 里对应的选择器即可。
-- 已在 **DSH 0.2.1-rc.2**（Windows 桌面版）上验证。
+- 适配 **DSH 0.3.0-rc.2**（Windows 桌面版），`engines.dsh` 声明为 `^0.3.0-rc.2`。
+- 输入框、菜单等优先使用稳定的 `data-*` 属性（`data-composer-seat`、`data-composer-card`、`data-trigger-menu`、`data-windows-titlebar`）；
+  布局列（`_frame`、`_sidebarCol`、`_centerCol`、`_rightbarCol`、`_handle`）和新的侧栏/输入区类名后缀仍是宿主实现细节，升级后若个别区域失效，改 `client.js` 里对应的选择器即可。
 
 ## 存储
 

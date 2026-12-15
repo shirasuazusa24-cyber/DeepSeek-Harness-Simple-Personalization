@@ -22,21 +22,6 @@ window.__ModuleLoader__.load({
     const LEGACY_KEYS = ['dsh-wallpaper.settings.v2', 'dsh-wallpaper.settings.v1']
     const THEME_SOURCE = '@local/dsh-wallpaper'
     const SIDE_ATTR = 'data-dshwp-side'
-    const NAV_ATTR = 'data-dshwp-nav'
-
-    /**
-     * Settings nav glyph: a person with a pencil, drawn as a mask so it takes
-     * the cell's own text color. The shell picks nav icons from a fixed id map
-     * (unknown ids get the settings gear), so this row is re-marked at runtime
-     * by the observer in `apply` and the gear is hidden by PAGE_CSS.
-     */
-    const NAV_ICON_SVG =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="10.3" cy="7.4" r="3.4"/>' +
-      '<path d="M4.2 20v-.7a5.7 5.7 0 0 1 5.7-5.7h1.3"/>' +
-      '<path d="M12.9 21.1l.5-2.5 5.9-5.9a1.25 1.25 0 0 1 1.77 0l.55.55a1.25 1.25 0 0 1 0 1.77l-5.9 5.9z"/>' +
-      '</svg>'
-    const NAV_ICON_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(NAV_ICON_SVG)
 
     /** Built-in artwork: a tinted gradient that adapts to the active scheme. */
     const DEFAULT_GRADIENTS = {
@@ -779,7 +764,7 @@ window.__ModuleLoader__.load({
         /* The composer keeps its own presentation: no shadow on its input,
          * placeholder, model row or send button. */
         lines.push(
-          '[class*="_composerSeat"], [class*="_composerStack"], [class*="_composerHero"] { text-shadow: none; }',
+          '[data-composer-seat], [class*="_composerStack"], [class*="_composerHero"] { text-shadow: none; }',
         )
         /* Code keeps its own presentation too: fenced blocks, inline code,
          * the language header and copy row all sit on their own surface. */
@@ -832,18 +817,18 @@ window.__ModuleLoader__.load({
         if (state.inputTextColor) {
           declarations.push('--dsw-alias-label-primary: ' + state.inputTextColor + ';')
         }
-        lines.push('[class*="_composerSeat"] { ' + declarations.join(' ') + ' }')
+        lines.push('[data-composer-seat] { ' + declarations.join(' ') + ' }')
       }
       if (state.sendColor) {
         /* The send button paints `--dsw-alias-button-info-fill`; scoped to the
          * composer, so other info buttons keep the theme colour. */
         lines.push(
-          '[class*="_composerSeat"] { --dsw-alias-button-info-fill: ' + state.sendColor + '; }',
+          '[data-composer-seat] { --dsw-alias-button-info-fill: ' + state.sendColor + '; }',
         )
       }
       if (state.sendIconColor) {
         lines.push(
-          '[class*="_composerSeat"] [class*="_primary"] { color: ' +
+          '[data-composer-seat] [class*="_primary"] { color: ' +
             state.sendIconColor +
             ' !important; }',
         )
@@ -858,7 +843,7 @@ window.__ModuleLoader__.load({
        * controls stay crisp; nothing outside the surface is touched. */
       const acrylic = 'backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);'
       if (state.inputAcrylic) {
-        lines.push('[class*="_composerSeat"] [class*="_card"] { ' + acrylic + ' }')
+        lines.push('[data-composer-card] { ' + acrylic + ' }')
       }
       if (state.sidebarAcrylic) {
         lines.push('[class*="_sidebarCol"] { ' + acrylic + ' }')
@@ -1037,19 +1022,6 @@ window.__ModuleLoader__.load({
       '.dshwp-modal-title { font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--dsw-alias-label-primary); }',
       '.dshwp-modal-text { font-size: 12px; line-height: 1.65; color: var(--dsw-alias-label-secondary); }',
       '.dshwp-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }',
-      /* Our settings nav row: swap the shell's fallback gear for the mask icon. */
-      '[' + NAV_ATTR + '] > svg { display: none !important; }',
-      '[' +
-        NAV_ATTR +
-        ']::before { content: ""; width: 16px; height: 16px; flex: none; background-color: currentColor;' +
-        ' -webkit-mask-image: url("' +
-        NAV_ICON_URI +
-        '"); mask-image: url("' +
-        NAV_ICON_URI +
-        '");' +
-        ' -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;' +
-        ' -webkit-mask-position: center; mask-position: center;' +
-        ' -webkit-mask-size: 16px 16px; mask-size: 16px 16px; }',
     ].join('\n')
 
     /* ------------------------------------------------------------------ *
@@ -1132,6 +1104,36 @@ window.__ModuleLoader__.load({
           },
         },
         h('span', { className: 'dshwp-knob' }),
+      )
+    }
+
+    /**
+     * Settings navigation glyph: a person with a pencil, rendered through the
+     * `settings.section.icon` slot so the shell owns the button and colors it
+     * with `currentColor`.
+     */
+    function SectionIcon(props) {
+      const size = typeof props.size === 'number' && props.size > 0 ? props.size : 16
+      return h(
+        'svg',
+        {
+          xmlns: 'http://www.w3.org/2000/svg',
+          viewBox: '0 0 24 24',
+          width: size,
+          height: size,
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+          style: { display: 'block' },
+        },
+        h('circle', { cx: 10.3, cy: 7.4, r: 3.4 }),
+        h('path', { d: 'M4.2 20v-.7a5.7 5.7 0 0 1 5.7-5.7h1.3' }),
+        h('path', {
+          d: 'M12.9 21.1l.5-2.5 5.9-5.9a1.25 1.25 0 0 1 1.77 0l.55.55a1.25 1.25 0 0 1 0 1.77l-5.9 5.9z',
+        }),
       )
     }
 
@@ -1522,40 +1524,6 @@ window.__ModuleLoader__.load({
           return function () {
             window.removeEventListener('resize', onResize)
             if (timer !== null) clearTimeout(timer)
-          }
-        })
-
-        /* The settings nav has no icon field in its registration contract, so the
-         * row is marked by its localized label and restyled by PAGE_CSS. */
-        ctx.effect(function () {
-          let frame = 0
-          const tag = function () {
-            frame = 0
-            const panel = document.querySelector('[data-shortcut-modal="settings"]')
-            if (!panel) return
-            const label = localize(localeActive(locale)).title
-            const cells = panel.querySelectorAll('nav button')
-            for (let index = 0; index < cells.length; index += 1) {
-              const cell = cells[index]
-              if (cell.getAttribute(NAV_ATTR) === 'wallpaper') continue
-              if ((cell.textContent || '').trim() === label) cell.setAttribute(NAV_ATTR, 'wallpaper')
-            }
-          }
-          const schedule = function () {
-            if (frame !== 0) return
-            frame = requestAnimationFrame(tag)
-          }
-          const observer = new MutationObserver(schedule)
-          observer.observe(document.body, { childList: true, subtree: true })
-          schedule()
-          return function () {
-            observer.disconnect()
-            if (frame !== 0) cancelAnimationFrame(frame)
-            frame = 0
-            const tagged = document.querySelectorAll('[' + NAV_ATTR + ']')
-            for (let index = 0; index < tagged.length; index += 1) {
-              tagged[index].removeAttribute(NAV_ATTR)
-            }
           }
         })
 
@@ -2306,6 +2274,20 @@ window.__ModuleLoader__.load({
               : null,
           )
         }
+
+        /* 0.3.0 renders navigation icons through a dedicated slot addressed by
+         * the section id; the shell falls back to its settings gear when no
+         * entry registers. */
+        ctx.slots.inject('settings.section.icon', function () {
+          return ctx.slots.register(
+            {
+              name: 'settings.section.icon',
+              id: 'wallpaper',
+              order: 0,
+            },
+            SectionIcon,
+          )
+        })
 
         ctx.slots.inject('settings.section', function () {
           return ctx.slots.register(
